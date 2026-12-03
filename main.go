@@ -22,7 +22,7 @@ func main() {
 		// State 挂在窗口上，视图中用 gui.State[App](w) 取回来。
 		State: &App{Text: ""},
 		// 窗口标题。
-		Title: "Textarea",
+		Title: "go-gui - Textarea",
 		// 初始尺寸。
 		Width:  720,
 		Height: 520,
