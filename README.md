@@ -1,5 +1,21 @@
 # Go + Go-Gui 基础 Textarea 演示
 
+## ⚠️ 先说运行环境：Intel Mac 跑不起来
+
+go-gui 从 **v0.99.0** 起砍掉了 darwin/amd64：macOS 后端改用 purego 调 AppKit / Metal，float 和 struct 传参依赖 arm64 trampoline，只在 Apple Silicon 上成立。在 Intel Mac 上，任何走到 `backend.Run` 的程序都会在**链接阶段**失败：
+
+```
+relocation target .../gui/backend.macOS_requires_arm64__Intel_Macs_are_not_supported not defined
+```
+
+这不是性能问题，也不是少装了什么，改代码绕不过去。`go vet`、交叉编译到 arm64、`gui/backend/soft` 离屏渲染都不受影响，只有真正开窗口不行。
+
+想看到窗口，三条路：
+
+- 换 Apple Silicon 的 Mac（本 demo 就是按 v0.101 写的，直接能跑）
+- 换 Linux（X11）或 Windows，已在 Ubuntu 22.04 上验证过
+- 把依赖降到 **v0.98.0** 及更早：那时的 macOS 后端是 cgo + Objective-C，Intel Mac 能编译能跑，但组件和 API 与 v0.101 有出入，代码要改
+
 ## 简介
 
 用最少的代码演示 go-gui 里的多行文本输入框：一个铺满窗口的 Textarea，打开就能打字、换行、滚动。
@@ -11,7 +27,7 @@ go-gui 没有单独的 `Textarea` 控件，多行输入就是 `gui.Input` 加上
 ### 环境要求
 
 - Go 1.26+
-- macOS 需要 Apple Silicon：go-gui 从 v0.101 起只支持 arm64 的 macOS
+- macOS 需要 Apple Silicon（Intel Mac 见开头说明）
 
 ### 运行
 
